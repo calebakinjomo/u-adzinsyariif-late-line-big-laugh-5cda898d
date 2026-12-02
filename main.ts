@@ -8,7 +8,7 @@
 // Contract (entry gate): UTF-8, 1-140 characters, not only whitespace,
 // a single line, no trailing newline.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENTRY =
   "Sorry I'm late \u2014 a swan crossed the road in front of me and refused to hurry.";
@@ -39,4 +39,11 @@ function checkEntry(text: string): void {
 checkEntry(ENTRY);
 mkdirSync("/output", { recursive: true });
 writeFileSync(OUT_PATH, ENTRY, "utf8");
+// Verify what landed on disk matches the guarded entry byte-for-byte:
+// a truncated or recoded write must fail loudly instead of shipping a
+// different entry than the one that passed the gate.
+const written = readFileSync(OUT_PATH, "utf8");
+if (written !== ENTRY) {
+  throw new Error("entry on disk does not match the guarded entry");
+}
 console.log(`wrote ${ENTRY.length} chars to ${OUT_PATH}`);
